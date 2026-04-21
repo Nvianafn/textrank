@@ -1,23 +1,28 @@
 # app.py
 # ==========================================
-# INDONESIAN TEXT SUMMARIZER - TEXTRANK
-# Deploy with Streamlit
+# TEXT SUMMARIZER - STREAMLIT VERSION
+# TextRank + Sumy
 # ==========================================
 
 import streamlit as st
 import nltk
 
+# ==========================================
+# DOWNLOAD NLTK RESOURCE
+# ==========================================
+nltk.download("punkt")
+nltk.download("punkt_tab")
+
+# ==========================================
+# IMPORT LIBRARY
+# ==========================================
 from sumy.parsers.plaintext import PlaintextParser
 from sumy.nlp.tokenizers import Tokenizer
 from sumy.summarizers.text_rank import TextRankSummarizer
 
-# Download punkt tokenizer
-nltk.download('punkt')
-
 # ==========================================
 # PAGE CONFIG
 # ==========================================
-
 st.set_page_config(
     page_title="Text Summarizer",
     page_icon="📰",
@@ -27,20 +32,21 @@ st.set_page_config(
 # ==========================================
 # TITLE
 # ==========================================
-
 st.title("📰 Indonesian Text Summarizer")
 st.write("Ringkas artikel berita otomatis menggunakan algoritma TextRank.")
 
 # ==========================================
-# INPUT
+# INPUT TEXT
 # ==========================================
-
 text = st.text_area(
     "Masukkan Artikel:",
     height=300,
     placeholder="Paste berita atau artikel panjang di sini..."
 )
 
+# ==========================================
+# SLIDER
+# ==========================================
 num_sentences = st.slider(
     "Jumlah Kalimat Ringkasan:",
     min_value=1,
@@ -49,10 +55,10 @@ num_sentences = st.slider(
 )
 
 # ==========================================
-# FUNCTION SUMMARIZE
+# SUMMARIZATION FUNCTION
 # ==========================================
-
 def textrank_summary(text, n=3):
+
     summarizer = TextRankSummarizer()
 
     parser = PlaintextParser.from_string(
@@ -62,27 +68,32 @@ def textrank_summary(text, n=3):
 
     summary = summarizer(parser.document, n)
 
-    return " ".join([str(sentence) for sentence in summary])
+    result = " ".join([str(sentence) for sentence in summary])
+
+    return result
 
 # ==========================================
 # BUTTON
 # ==========================================
-
 if st.button("🚀 Summarize"):
 
-    if len(text.strip()) == 0:
+    if text.strip() == "":
         st.warning("Masukkan teks terlebih dahulu.")
-    
+
     else:
         with st.spinner("Sedang membuat ringkasan..."):
-            result = textrank_summary(text, num_sentences)
 
-        st.subheader("📌 Hasil Ringkasan")
-        st.success(result)
+            try:
+                result = textrank_summary(text, num_sentences)
+
+                st.subheader("📌 Hasil Ringkasan")
+                st.success(result)
+
+            except Exception as e:
+                st.error(f"Terjadi error: {e}")
 
 # ==========================================
 # FOOTER
 # ==========================================
-
 st.markdown("---")
 st.caption("Built with Python + Streamlit + TextRank")
